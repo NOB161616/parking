@@ -118,6 +118,7 @@
   }
   .notice:empty { display: none; }
   .updated { font-size: .9rem; color: var(--muted); margin-bottom: 24px; }
+  .updated:empty { display: none; }
   .call {
     display: block; background: var(--button); color: var(--button-ink);
     text-decoration: none; font-weight: 700; font-size: 1.1rem;
@@ -190,9 +191,7 @@
   <p class="notice" id="notice"></p>
   <p class="updated" id="updated"></p>
 
-  <a class="call" href="#inquiry">お問い合わせはこちら</a>
-
-  <section class="inquiry" id="inquiry" aria-labelledby="inqTitle" style="margin-top:24px">
+  <section class="inquiry" id="inquiry" aria-labelledby="inqTitle" style="margin-top:8px">
     <h2 id="inqTitle">お問い合わせ</h2>
     <p class="lead">ご契約のご希望・ご質問はこちらから。担当者より折り返しご連絡します。</p>
     <form id="inqForm" novalidate>
@@ -239,7 +238,7 @@
   /* ================= CONFIG（ここだけ編集） ================= */
   const CONFIG = {
     // Googleスプレッドシート「ウェブに公開」→ CSV で発行したURL
-    csvUrl: "https://docs.google.com/spreadsheets/d/e/XXXXXXXXXXXX/pub?gid=0&single=true&output=csv",
+    csvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRBuLgqxlJ4NN6ca9-75iaT6I5lRzEjT_8D6kdgNXlQZlw92tpuPoeh25Cjv-FDmGabG1ZDzf9gB40o/pub?gid=0&single=true&output=csv",
     lotName: "平和2丁目パーキング（名古屋市金山区）",
     // Googleフォームの送信先（フォームの公開URLの末尾 /viewform を /formResponse に替えたもの）
     //   例：https://docs.google.com/forms/d/e/1FAIpQL.../formResponse
@@ -280,13 +279,6 @@
     { no: 1,  x: 279, y: 307, w: 75,  h: 85 }
   ];
   const W = 354, H = 392;
-
-  // CSV URL未設定時のプレビュー用サンプル（15番のみ空き）
-  const SAMPLE = (() => {
-    const d = { "お知らせ": "月極駐車場です。空き区画のご契約はお問い合わせフォームからご連絡ください。", "最終更新": "（サンプル表示）" };
-    SLOTS.forEach(s => { d[String(s.no)] = s.no === 15 ? "空き" : "契約中"; });
-    return d;
-  })();
 
   document.getElementById("lotName").textContent = CONFIG.lotName;
   document.title = CONFIG.lotName + " 空き状況";
@@ -349,7 +341,6 @@
   }
 
   async function load() {
-    if (CONFIG.csvUrl.includes("XXXXXXXX")) { render(SAMPLE); return; }
     try {
       const res = await fetch(CONFIG.csvUrl + "&t=" + Date.now(), { cache: "no-store" });
       if (!res.ok) throw new Error(res.status);
@@ -395,12 +386,6 @@
     };
 
     if (v("website")) { done(); return; } // 迷惑送信は送らずに完了表示のみ
-
-    // 未設定の間はプレビュー（送信しない）
-    if (CONFIG.formAction.includes("XXXXXXXX")) {
-      formMsg.className = "form-msg"; formMsg.textContent = "（プレビュー表示：送信先が未設定のため送信していません）";
-      return;
-    }
 
     const params = new URLSearchParams();
     const labels = { name: "お名前", phone: "電話番号", email: "メール", type: "種別", start: "利用開始希望時期", car: "車種" };
